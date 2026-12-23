@@ -24,12 +24,25 @@ python -m unittest discover -s tests -v
 
 The normal command `python ve_lich.py` retains its output filename.
 The year, dates, zone logic, day-of-week alignment, grid dimensions, countdown,
-Sally generator, committed wallpapers and GitHub Actions workflow are
-unchanged.
+Sally generator and committed wallpapers are unchanged. The workflow adds
+six daytime refreshes for TRI while keeping Sally's midnight generation and
+manual dispatch behavior.
 
-**Limitations:** the PNG does not animate. The existing schedule runs once a day
-(at 00:01 Vietnam time), so it would normally generate a night palette. A
-future production rollout needs a separate decision on refresh frequency and
-how the phone retrieves and applies the wallpaper. No scheduled job or
-production deployment is introduced by this branch. Actual iOS lock-screen
-clock placement and contrast need a device check.
+## Schedule (Vietnam UTC+7)
+
+| GitHub target | iPhone Shortcut suggested |
+| --- | --- |
+| 00:01 (TRI + Sally) | 00:25 (existing daily refresh) |
+| 05:20 | 05:45 |
+| 06:50 | 07:15 |
+| 11:50 | 12:15 |
+| 15:50 | 16:15 |
+| 17:50 | 18:15 |
+| 20:50 | 21:15 |
+
+All phone automations may call the same existing shortcut with the same URL.
+Scheduled GitHub Actions run only on the default branch; schedules may be
+delayed, so allow a buffer (not a guaranteed exact delivery time). Until the
+experimental branch is merged, the production schedule remains unchanged.
+The PNG itself is static. Actual iOS lock-screen clock placement and contrast
+need a device check.
