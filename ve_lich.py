@@ -1,14 +1,19 @@
+import argparse
 import datetime
 import calendar
-from PIL import Image, ImageDraw, ImageFont
+from PIL import ImageDraw, ImageFont
+from time_layer import local_now, hour_of, sky_colors, make_background, ink_for_rows, text_style
 
-def tao_hinh_nen_lich():
-    # 1. Tên file ảnh đích
-    duong_dan_day_du = "tri_wallpaper.png"
-
-    # 2. Khởi tạo Canvas nền đen nhám
+def tao_hinh_nen_lich(now_vn=None, duong_dan_day_du="tri_wallpaper.png"):
+    # 1–2. Time Layer: cùng một thời điểm VN cho nền và ngày lịch.
+    now_vn = now_vn or local_now()
     W, H = 1170, 2532
-    img = Image.new('RGBA', (W, H), color=(18, 18, 18, 255))
+    hour = hour_of(now_vn)
+    colors = sky_colors(hour)
+    img = make_background(W, H, hour)
+
+    def ink(top, bottom, role, minimum=4.5):
+        return ink_for_rows(colors, H, top, bottom, role, minimum)
     draw = ImageDraw.Draw(img)
 
     # 3. Nạp Font
@@ -27,8 +32,6 @@ def tao_hinh_nen_lich():
     margin_y = 850
 
     # 5. XỬ LÝ NGÀY THÁNG (Tự động cập nhật theo giờ Việt Nam UTC+7)
-    now_utc = datetime.datetime.utcnow()
-    now_vn = now_utc + datetime.timedelta(hours=7)
     hom_nay = now_vn.date()
     nam_hien_tai = 2026
 
@@ -37,22 +40,15 @@ def tao_hinh_nen_lich():
     vung_xanh = [(datetime.date(2026, 3, 19), datetime.date(2026, 4, 16)), (datetime.date(2026, 7, 14), datetime.date(2026, 8, 12))]
     vung_cam = [(datetime.date(2026, 2, 17), datetime.date(2026, 3, 18))]
 
-    # 6. Bảng màu
-    COLOR_PAST = (255, 255, 255, 255)       
-    COLOR_TODAY = (255, 87, 34, 255)        
-    COLOR_FUTURE_NORMAL = (44, 44, 46, 255) 
-    COLOR_DIM_RED = (100, 0, 0, 255)    
-    COLOR_DIM_GREEN = (25, 105, 0, 255)  
-    COLOR_DIM_ORANGE = (110, 110, 0, 255) 
-
+    # 6. Vai trò màu vẫn như cũ; sắc độ thích ứng với nền tại mỗi hàng.
     def lay_mau_tuong_lai(ngay_dang_xet):
         for start, end in vung_do:
-            if start <= ngay_dang_xet <= end: return COLOR_DIM_RED
+            if start <= ngay_dang_xet <= end: return "red"
         for start, end in vung_xanh:
-            if start <= ngay_dang_xet <= end: return COLOR_DIM_GREEN
+            if start <= ngay_dang_xet <= end: return "green"
         for start, end in vung_cam:
-            if start <= ngay_dang_xet <= end: return COLOR_DIM_ORANGE
-        return COLOR_FUTURE_NORMAL
+            if start <= ngay_dang_xet <= end: return "orange"
+        return "future"
 
     # 7. Vẽ Lưới 365 ngày
     for thang in range(1, 13):
@@ -63,7 +59,9 @@ def tao_hinh_nen_lich():
         ten_thang = calendar.month_abbr[thang]
         bbox_text = draw.textbbox((0, 0), ten_thang, font=font_thang)
         x_text = toa_do_x_thang + w_thang - (bbox_text[2] - bbox_text[0]) + r
-        draw.text((x_text, toa_do_y_thang - 60), ten_thang, font=font_thang, fill=(142, 142, 147, 255))
+        y_text = toa_do_y_thang - 60
+        draw.text((x_text, y_text), ten_thang, font=font_thang,
+                  **text_style(colors, H, y_text + bbox_text[1], y_text + bbox_text[3], "text"))
 
 # Lấy thêm thông tin mùng 1 là Thứ mấy (first_weekday)
         first_weekday, so_ngay_trong_thang = calendar.monthrange(nam_hien_tai, thang)
@@ -80,21 +78,32 @@ def tao_hinh_nen_lich():
             bbox = [x - r, y - r, x + r, y + r]
 
             if ngay_xet < hom_nay:
-                draw.ellipse(bbox, fill=COLOR_PAST) 
+                draw.ellipse(bbox, fill=ink(y-r, y+r, "past", 3)) 
             elif ngay_xet == hom_nay:
-                draw.ellipse([x-r-2, y-r-2, x+r+2, y+r+2], fill=COLOR_TODAY) 
+                draw.ellipse([x-r-2, y-r-2, x+r+2, y+r+2], fill=ink(y-r-2, y+r+2, "today", 3)) 
             else:
-                draw.ellipse(bbox, fill=lay_mau_tuong_lai(ngay_xet)) 
+                draw.ellipse(bbox, fill=ink(y-r, y+r, lay_mau_tuong_lai(ngay_xet), 3)) 
 
     # 8. Vẽ Đếm ngược
     cuoi_nam = datetime.date(nam_hien_tai, 12, 31)
     text_dem_nguoc = f"{(cuoi_nam - hom_nay).days}d left"
     bbox_text = draw.textbbox((0, 0), text_dem_nguoc, font=font_dem_nguoc)
-    draw.text(((W - (bbox_text[2] - bbox_text[0])) // 2, 2150), text_dem_nguoc, font=font_dem_nguoc, fill=COLOR_TODAY)
+    draw.text(((W - (bbox_text[2] - bbox_text[0])) // 2, 2150), text_dem_nguoc, font=font_dem_nguoc, **text_style(colors, H, 2150 + bbox_text[1], 2150 + bbox_text[3], "today"))
 
     # 9. Xuất file
     img.save(duong_dan_day_du, format="PNG", quality=100)
     print(f"✅ Đã lưu ảnh thành công: {duong_dan_day_du}")
 
 if __name__ == "__main__":
-    tao_hinh_nen_lich()
+    parser = argparse.ArgumentParser(description="TRI Calendar Time Layer V1")
+    parser.add_argument("--time", type=datetime.time.fromisoformat,
+                        help="Preview time (HH:MM, Vietnam local time); does not change the date")
+    parser.add_argument("--output", default="tri_wallpaper.png",
+                        help="Output PNG (use a separate path for previews)")
+    args = parser.parse_args()
+    now = local_now()
+    if args.time is not None:
+        if args.time.tzinfo is not None:
+            parser.error("--time must be a local time without a timezone offset")
+        now = datetime.datetime.combine(now.date(), args.time, tzinfo=now.tzinfo)
+    tao_hinh_nen_lich(now, args.output)
