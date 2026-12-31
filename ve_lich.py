@@ -32,10 +32,13 @@ def tao_hinh_nen_lich(hom_nay=None, duong_dan_day_du="tri_wallpaper.png"):
     # 5. XỬ LÝ NGÀY THÁNG (Tự động cập nhật theo giờ Việt Nam UTC+7)
     nam_hien_tai = hom_nay.year
 
-    # Mốc Tử vi
-    vung_do = [(datetime.date(2026, 4, 17), datetime.date(2026, 5, 16)), (datetime.date(2026, 11, 9), datetime.date(2026, 12, 8))]
-    vung_xanh = [(datetime.date(2026, 3, 19), datetime.date(2026, 4, 16)), (datetime.date(2026, 7, 14), datetime.date(2026, 8, 12))]
-    vung_cam = [(datetime.date(2026, 2, 17), datetime.date(2026, 3, 18))]
+    # Mốc Tử vi (ngày dương lịch, UTC+7; gồm cả ngày đầu và cuối)
+    vung_do = [(datetime.date(2026, 4, 17), datetime.date(2026, 5, 16)), (datetime.date(2026, 11, 9), datetime.date(2026, 12, 8)),
+               (datetime.date(2027, 6, 5), datetime.date(2027, 7, 3)), (datetime.date(2027, 9, 1), datetime.date(2027, 9, 29))]
+    vung_xanh = [(datetime.date(2026, 3, 19), datetime.date(2026, 4, 16)), (datetime.date(2026, 7, 14), datetime.date(2026, 8, 12)),
+                 (datetime.date(2027, 3, 8), datetime.date(2027, 4, 6)), (datetime.date(2027, 9, 30), datetime.date(2027, 10, 28))]
+    vung_cam = [(datetime.date(2026, 2, 17), datetime.date(2026, 3, 18)),
+                (datetime.date(2027, 5, 6), datetime.date(2027, 6, 4))]
 
     # 6. Bảng màu
     COLOR_PAST = (255, 255, 255, 255)       
