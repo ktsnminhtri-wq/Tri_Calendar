@@ -2,9 +2,8 @@ import datetime
 import calendar
 from PIL import Image, ImageDraw, ImageFont
 
-def tao_hinh_nen_lich_sally():
+def tao_hinh_nen_lich_sally(hom_nay=None, duong_dan_day_du="sally_wallpaper.png"):
     # 1. Tên file đích dành riêng cho Sally
-    duong_dan_day_du = "sally_wallpaper.png"
 
     # 2. Khởi tạo Canvas nền tối
     W, H = 1170, 2532
@@ -28,10 +27,9 @@ def tao_hinh_nen_lich_sally():
     margin_y = 850
 
     # 5. Xử lý ngày tháng (Chuẩn giờ VN)
-    now_utc = datetime.datetime.utcnow()
-    now_vn = now_utc + datetime.timedelta(hours=7)
-    hom_nay = now_vn.date()
-    nam_hien_tai = 2026
+    hom_nay = hom_nay or datetime.datetime.now(
+        datetime.timezone(datetime.timedelta(hours=7))).date()
+    nam_hien_tai = hom_nay.year
 
     # 6. Bảng màu tuỳ biến cho Sally 
     COLOR_PAST = (255, 255, 255, 255)       
