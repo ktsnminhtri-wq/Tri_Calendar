@@ -4,7 +4,9 @@ An original generative collection based on sculptural geometry, quiet pigments,
 layered folds, ribbons, orbital shapes and fine grain. No Apple/Google wallpaper
 assets, remote image library, AI API or new dependency. The artwork is generated
 by the existing Pillow workflow, deterministically for a date. Regular seasonal
-art changes weekly. Cultural event art overrides the season.
+art changes daily: six existing geometric motifs rotate with the seasonal palette,
+and the date determines placement, mirroring, rotation and grain. Cultural event
+art overrides the season and retains its original rendering.
 
 ![Rendered previews](seasonal-preview.jpg)
 
@@ -18,8 +20,8 @@ art changes weekly. Cultural event art overrides the season.
 - Event name appears below the original countdown; no label on ordinary days.
 - Original image size, positions, radius, weekday alignment, and output name.
   The TRI calendar now selects the current year automatically (leap years too);
-  the original 2026 personal color intervals are unchanged and are not
-  extrapolated to subsequent years. Sally and its calendar logic unchanged.
+  the 2026 and 2027 personal color intervals are explicitly defined and are not
+  extrapolated to subsequent years. Sally also selects the current year; its design is unchanged.
 - GitHub workflow stays at 00:01 Vietnam time. Existing iPhone automation and
   image URL do not need changes after merge.
 
@@ -41,4 +43,5 @@ python -m unittest discover -s tests -v
   and https://amlichvn.net/en/festivals/mid-autumn-festival/
 
 Actual lock-screen clock placement, wallpaper crop and aesthetics need a device
-check. This branch does not update the committed production PNGs or workflow.
+check. The code update does not change the committed production PNGs or workflow;
+new images are generated at the next scheduled update.

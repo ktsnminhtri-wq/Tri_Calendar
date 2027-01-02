@@ -116,7 +116,12 @@ def select_theme(day):
         return FIXED[day.month, day.day], True
     season = ("winter" if day.month in (12,1,2) else "spring" if day.month in (3,4,5)
               else "summer" if day.month in (6,7,8) else "autumn")
-    return SEASONS[season], False
+    seasonal = SEASONS[season]
+    # A rotating collection, always using the existing seasonal palette.
+    motifs = ("folds", "planet", "orbit", "ribbon", "bloom", "water")
+    offset = motifs.index(seasonal.motif)
+    motif = motifs[(day.toordinal() + offset) % len(motifs)]
+    return Theme(seasonal.title, motif, seasonal.colors), False
 
 
 def mix(a, b, t):
@@ -141,8 +146,8 @@ def render_background(day, size=(1170,2532)):
     t, is_event = select_theme(day)
     base, pigment, secondary, accent = t.colors
     w,h=585,1266
-    # Events vary deterministically by title and day; seasonal art by week.
-    seed = f"{t.title}:{day.month}:{day.day}" if is_event else f"{t.title}:{day.isocalendar().week}"
+    # Events keep their exact original seed; ordinary art varies by local date.
+    seed = f"{t.title}:{day.month}:{day.day}" if is_event else f"{t.title}:{day.isoformat()}"
     rng=random.Random(seed)
     gradient=Image.new("RGB",(1,h))
     gradient.putdata([mix(base,mix(base,pigment,.68),.5-.5*math.cos(math.tau*y/h)) for y in range(h)])
@@ -235,6 +240,15 @@ def render_background(day, size=(1170,2532)):
             col=mix(pigment,accent,k/14)
             draw.line(pts,fill=(*col,235),width=15)
             draw.line([(x,y-5) for x,y in pts],fill=(*mix(col,accent,.48),180),width=1)
+
+    # Vary the ordinary silhouette without changing event artwork or the UI.
+    if not is_event:
+        if rng.randrange(2):
+            art = art.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+            cx = w - 1 - cx
+        art = art.rotate(rng.choice((-16, -9, 0, 9, 16)),
+                         resample=Image.Resampling.BICUBIC, center=(cx, cy))
+        draw = ImageDraw.Draw(art, "RGBA")
 
     # A second, quieter visual echo near the bottom edge.
     for k in range(9):

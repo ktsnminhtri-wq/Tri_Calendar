@@ -6,7 +6,7 @@ import unittest
 
 from PIL import Image, ImageFont
 from event_layer import (FIXED, TET, MID_AUTUMN, select_theme,
-                         render_background, choose_ink, contrast)
+                         render_background, choose_ink, contrast, SEASONS)
 from ve_lich import tao_hinh_nen_lich
 
 
@@ -66,6 +66,22 @@ class SeasonalTests(unittest.TestCase):
                         ink=choose_ink(bg,box,(180,183,190),[(245,245,245),(0,0,0)])
                         region=bg.crop(box).convert("RGB")
                         self.assertGreaterEqual(min(contrast(ink,c) for c in set(region.getdata())),4.5)
+
+    def test_ordinary_daily_variation(self):
+        # Six consecutive ordinary days rotate through all six existing shapes.
+        for start, season in ((dt.date(2027, 1, 2), "winter"),
+                              (dt.date(2027, 4, 1), "spring"),
+                              (dt.date(2027, 7, 1), "summer"),
+                              (dt.date(2027, 11, 1), "autumn")):
+            days = [start + dt.timedelta(days=i) for i in range(6)]
+            themes = [select_theme(day) for day in days]
+            self.assertTrue(all(not is_event for _, is_event in themes))
+            self.assertEqual(len({theme.motif for theme, _ in themes}), 6)
+            self.assertTrue(all(theme.colors == SEASONS[season].colors
+                                for theme, _ in themes))
+        a, _, _ = render_background(dt.date(2027, 1, 2), (292, 633))
+        b, _, _ = render_background(dt.date(2027, 1, 3), (292, 633))
+        self.assertNotEqual(a.tobytes(), b.tobytes())
 
     def test_deterministic(self):
         day=dt.date(2027,4,22)
